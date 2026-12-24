@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check functions/_lib.js && node --check functions/api/admin/projects/index.js && node --check functions/api/admin/projects/[id].js"
+  }
+}
