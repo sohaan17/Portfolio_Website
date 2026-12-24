@@ -1,9 +1,8 @@
 export async function onRequestGet({ env, params }) {
-  const parts = Array.isArray(params.path) ? params.path : [params.path];
-  const key = parts.filter(Boolean).join('/');
-  if (!key || key.includes('..')) return new Response('Not found', { status: 404 });
+  const file = String(params.file || '');
+  if (!file || file.includes('..') || file.includes('/')) return new Response('Not found', { status: 404 });
 
-  const object = await env.UPLOADS.get(key);
+  const object = await env.UPLOADS.get(`uploads/${file}`);
   if (!object) return new Response('Not found', { status: 404 });
 
   const headers = new Headers();
