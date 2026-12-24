@@ -76,6 +76,13 @@
       transform: scale(1.05);
     }
 
+    .featured-project > a {
+      display: block;
+      height: 100%;
+      color: inherit;
+      text-decoration: none;
+    }
+
     .featured-content {
       position: absolute;
       bottom: 30px;
@@ -161,6 +168,20 @@
       background: #333;
     }
 
+    .project-meta {
+      color: #777;
+      font-size: 12px;
+      margin-top: 10px;
+    }
+
+    .loading-message,
+    .error-message {
+      grid-column: 1 / -1;
+      color: #aaa;
+      text-align: center;
+      padding: 30px;
+    }
+
   </style>
 </head>
 
@@ -180,69 +201,94 @@
     <h1>Projects</h1>
     <p class="subtitle">Things I've built, tested, and improved</p>
 
-    <!-- 🔥 FEATURED PROJECT -->
-    <a href="./work05.html" class="featured-project">
-      <img src="./assets/images/Payload_Drone.jpeg">
-      <div class="featured-content">
-        <div class="featured-title">Autonomous Payload Delivery Drone</div>
-        <div class="featured-desc">
-          IIT Delhi winning autonomous drone with payload pickup + drop system
-        </div>
-        <span class="featured-btn">View Project</span>
-      </div>
-    </a>
+    <div id="featured-project" class="loading-message">Loading projects...</div>
 
-    <!-- GRID -->
-    <div class="projects-grid">
-
-      <div class="project-card">
-        <img src="./assets/images/FPV_Drone.JPG" class="project-img">
-        <div class="project-content">
-          <div class="project-title">FPV Racing Drone</div>
-          <div class="project-desc">High-speed freestyle + racing drone</div>
-          <a href="./work04.html" class="project-btn">View</a>
-        </div>
-      </div>
-
-      <div class="project-card">
-        <img src="./assets/images/Self-driving.jpg" class="project-img">
-        <div class="project-content">
-          <div class="project-title">Self Driving Car</div>
-          <div class="project-desc">Scaled autonomous vehicle prototype</div>
-          <a href="./work03.html" class="project-btn">View</a>
-        </div>
-      </div>
-
-      <div class="project-card">
-        <img src="./assets/images/F22.png" class="project-img">
-        <div class="project-content">
-          <div class="project-title">F22 RC Plane</div>
-          <div class="project-desc">DIY scale model aircraft build</div>
-          <a href="./works02.html" class="project-btn">View</a>
-        </div>
-      </div>
-
-         <div class="project-card">
-        <img src="./assets/images/arisa2.jpg" class="project-img">
-        <div class="project-content">
-          <div class="project-title">Arisa - Humanoid Robot</div>
-          <div class="project-desc">My attempt to build a personal assistant</div>
-          <a href="./works07.html" class="project-btn">View</a>
-        </div>
-      </div>
-
-      <div class="project-card">
-        <img src="./assets/images/BankingApp.png" class="project-img">
-        <div class="project-content">
-          <div class="project-title">Payment Gateway</div>
-          <div class="project-desc">Hackathon fintech project</div>
-          <a href="./works06.html" class="project-btn">View</a>
-        </div>
-      </div>
-
-    </div>
+    <div id="projects-grid" class="projects-grid"></div>
 
   </div>
+
+  <script>
+    const existingDetailPages = {
+      'autonomous-payload-drone': './work05.html',
+      'fpv-racing-drone': './work04.html',
+      'self-driving-car': './work03.html',
+      'f22-rc-plane': './works02.html',
+      'arisa-humanoid-robot': './works07.html',
+      'payment-gateway': './works06.html'
+    };
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function mediaUrl(value) {
+      const url = String(value ?? '').trim();
+      if (!url) return '';
+      if (/^https?:\/\//i.test(url) || url.startsWith('/') || url.startsWith('data:')) return url;
+      return `/${url.replace(/^\.\/+/, '')}`;
+    }
+
+    function detailUrl(project) {
+      return existingDetailPages[project.slug] || `./project.html?slug=${encodeURIComponent(project.slug)}`;
+    }
+
+    function projectImage(project) {
+      return mediaUrl(project.thumbnailUrl || project.screenshots?.[0] || '');
+    }
+
+    function projectMeta(project) {
+      const values = [project.category, project.projectDate].filter(Boolean);
+      return values.length ? `<div class="project-meta">${escapeHtml(values.join(' · '))}</div>` : '';
+    }
+
+    function renderProjects(projects) {
+      const featured = projects.find(project => project.featured) || projects[0];
+      const gridProjects = projects.filter(project => project.id !== featured.id);
+      const featuredProject = document.getElementById('featured-project');
+      const projectsGrid = document.getElementById('projects-grid');
+
+      featuredProject.className = 'featured-project';
+      featuredProject.innerHTML = `
+        <a href="${escapeHtml(detailUrl(featured))}">
+          ${projectImage(featured) ? `<img src="${escapeHtml(projectImage(featured))}" alt="${escapeHtml(featured.title)}">` : ''}
+          <div class="featured-content">
+            <div class="featured-title">${escapeHtml(featured.title)}</div>
+            <div class="featured-desc">${escapeHtml(featured.shortDescription || featured.heroSubtitle || '')}</div>
+            <span class="featured-btn">View Project</span>
+          </div>
+        </a>`;
+
+      projectsGrid.innerHTML = gridProjects.map(project => `
+        <div class="project-card">
+          ${projectImage(project) ? `<img src="${escapeHtml(projectImage(project))}" class="project-img" alt="${escapeHtml(project.title)}">` : ''}
+          <div class="project-content">
+            <div class="project-title">${escapeHtml(project.title)}</div>
+            <div class="project-desc">${escapeHtml(project.shortDescription || project.heroSubtitle || '')}</div>
+            ${projectMeta(project)}
+            <a href="${escapeHtml(detailUrl(project))}" class="project-btn">View</a>
+          </div>
+        </div>`).join('');
+    }
+
+    fetch('./api/projects?public=works', { cache: 'no-store' })
+      .then(response => {
+        if (!response.ok) throw new Error('Unable to load projects');
+        return response.json();
+      })
+      .then(data => {
+        if (!Array.isArray(data.projects) || !data.projects.length) throw new Error('No projects found');
+        renderProjects(data.projects);
+      })
+      .catch(() => {
+        document.getElementById('featured-project').className = 'error-message';
+        document.getElementById('featured-project').textContent = 'Projects are temporarily unavailable.';
+      });
+  </script>
 
 </body>
 </html>

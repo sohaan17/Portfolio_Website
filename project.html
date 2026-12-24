@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Project details - Sohaan Chhabra">
+  <title>Project - Sohaan Chhabra</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; background: #0d0d0d; color: #fff; }
+    .navbar { display: flex; gap: 25px; padding: 20px 40px; background: rgba(0,0,0,.6); backdrop-filter: blur(10px); }
+    .navbar a { color: #aaa; text-decoration: none; }
+    .navbar a:hover { color: #fff; }
+    main { max-width: 1000px; margin: auto; padding: 55px 20px 80px; }
+    .back { color: #aaa; text-decoration: none; }
+    .back:hover { color: #fff; }
+    .hero { margin-top: 30px; }
+    h1 { font-size: clamp(32px, 6vw, 60px); margin: 12px 0; }
+    .subtitle, .category { color: #aaa; }
+    .hero-image { display: block; width: 100%; max-height: 560px; object-fit: cover; border-radius: 18px; margin: 28px 0; border: 1px solid #222; }
+    .description { white-space: pre-line; color: #ccc; line-height: 1.7; font-size: 17px; }
+    .details { margin-top: 28px; padding: 20px; background: #151515; border: 1px solid #222; border-radius: 14px; }
+    .details h2 { margin-top: 0; }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 28px; }
+    .gallery img { width: 100%; height: 220px; object-fit: cover; border-radius: 12px; border: 1px solid #222; }
+    .message { color: #aaa; text-align: center; padding: 60px 20px; }
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <a href="./index.html">Home</a>
+    <a href="./works.html">Projects</a>
+    <a href="./about.html">About</a>
+    <a href="./contact.html">Contact</a>
+  </div>
+  <main id="content" class="message">Loading project...</main>
+  <script>
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function mediaUrl(value) {
+      const url = String(value ?? '').trim();
+      if (!url) return '';
+      if (/^https?:\/\//i.test(url) || url.startsWith('/') || url.startsWith('data:')) return url;
+      return `/${url.replace(/^\.\/+/, '')}`;
+    }
+    const slug = new URLSearchParams(location.search).get('slug');
+    const content = document.getElementById('content');
+    if (!slug) {
+      content.textContent = 'Project not found.';
+    } else {
+      fetch(`./api/projects/${encodeURIComponent(slug)}`, { cache: 'no-store' })
+        .then(response => {
+          if (!response.ok) throw new Error('Project not found');
+          return response.json();
+        })
+        .then(({ project }) => {
+          document.title = `${project.title} - Sohaan Chhabra`;
+          const heroImage = mediaUrl(project.thumbnailUrl || project.screenshots?.[0] || '');
+          const screenshots = (project.screenshots || []).map(url => `
+            <img src="${escapeHtml(mediaUrl(url))}" alt="${escapeHtml(project.title)} screenshot">`).join('');
+          content.className = '';
+          content.innerHTML = `
+            <a class="back" href="./works.html">← Back to Projects</a>
+            <section class="hero">
+              <div class="category">${escapeHtml([project.category, project.projectDate].filter(Boolean).join(' · '))}</div>
+              <h1>${escapeHtml(project.title)}</h1>
+              ${project.heroSubtitle ? `<p class="subtitle">${escapeHtml(project.heroSubtitle)}</p>` : ''}
+              ${heroImage ? `<img class="hero-image" src="${escapeHtml(heroImage)}" alt="${escapeHtml(project.title)}">` : ''}
+              <div class="description">${escapeHtml(project.detailedDescription || project.shortDescription || '')}</div>
+              ${project.technologies?.length ? `<div class="details"><h2>Technologies</h2><p>${escapeHtml(project.technologies.join(' · '))}</p></div>` : ''}
+              ${screenshots ? `<div class="gallery">${screenshots}</div>` : ''}
+            </section>`;
+        })
+        .catch(() => { content.textContent = 'Project not found.'; });
+    }
+  </script>
+</body>
+</html>
