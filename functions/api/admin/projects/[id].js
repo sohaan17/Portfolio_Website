@@ -5,7 +5,7 @@ import {
   projectValues,
   requireAdmin,
   sameList,
-} from '../../../../_lib.js';
+} from '../../../_lib.js';
 
 export async function onRequestPut({ request, env, params }) {
   const auth = await requireAdmin(request, env, { csrf: true });

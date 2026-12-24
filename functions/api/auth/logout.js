@@ -1,4 +1,4 @@
-import { error, expiredSessionCookie, getSession, json, parseCookies } from '../../../_lib.js';
+import { error, expiredSessionCookie, getSession, json, parseCookies } from '../../_lib.js';
 
 export async function onRequestPost({ request, env }) {
   const session = await getSession(request, env);

@@ -1,4 +1,4 @@
-import { error, json, sessionCookie, verifyPassword } from '../../../_lib.js';
+import { error, json, sessionCookie, verifyPassword } from '../../_lib.js';
 
 export async function onRequestPost({ request, env }) {
   const body = await request.json().catch(() => ({}));

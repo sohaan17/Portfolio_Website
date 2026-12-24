@@ -1,4 +1,4 @@
-import { error, getSession, json } from '../../../_lib.js';
+import { error, getSession, json } from '../../_lib.js';
 
 export async function onRequestGet({ request, env }) {
   const session = await getSession(request, env);
